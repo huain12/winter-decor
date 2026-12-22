@@ -27,6 +27,7 @@ jobs:
           if [ -z "$index" ]; then echo 'index.html not found in zip'; exit 1; fi
           src=$(dirname "$index")
           cp -a "$src"/. _site/
+          cp google23948f65908bc3e6.html BingSiteAuth.xml _site/
           python3 - <<'PY'
           import pathlib, re
           style = '''<style>
