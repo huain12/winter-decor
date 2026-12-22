@@ -111,3 +111,19 @@ for slug, data in ARTICLES.items():
         s = s.replace("</body>", body + "</body>", 1)
     p.write_text(s, encoding="utf-8")
     print("enriched article:", p)
+
+
+# Replace empty green/gradient article banners with the stylish winter image
+for _p in pathlib.Path('_site').rglob('*.html'):
+    _s = _p.read_text(encoding='utf-8', errors='ignore')
+    if '<article' not in _s:
+        continue
+    _m = re.search(r'<div class="winter-hero".*?</svg></div>', _s, re.S)
+    if not _m:
+        continue
+    _hero = _m.group(0)
+    _s, _n1 = re.subn(r'<(div|section|figure)\b(?=[^>]*(?:banner|hero|art|thumb|cover|gradient|emoji|featured|visual|media|photo|illustration|graphic|placeholder))[^>]*>\s*<(?:div|span)\b[^>]*>\s*[^\w<]{1,8}\s*</(?:div|span)>\s*</\1>', lambda m: _hero, _s, flags=re.I)
+    _s, _n2 = re.subn(r'<(div|section|figure)\b(?=[^>]*(?:banner|hero|art|thumb|cover|gradient|emoji|featured|visual|media|photo|illustration|graphic|placeholder))[^>]*>\s*(?:<span\b[^>]*>)?\s*[^\w<]{1,8}\s*(?:</span>)?\s*</\1>', lambda m: _hero, _s, flags=re.I)
+    print('stylish banner replaced', _p, _n1 + _n2)
+    if _n1 + _n2:
+        _p.write_text(_s, encoding='utf-8')
