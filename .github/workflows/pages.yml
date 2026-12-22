@@ -29,32 +29,43 @@ jobs:
           cp -a "$src"/. _site/
           python3 - <<'PY'
           import pathlib, re
-          top = '''<!-- winter-adsterra-banner -->
-          <div style="text-align:center;overflow-x:auto;margin:8px auto;max-width:100%">
+          style = '''<style>
+          .winter-ad{position:relative;box-sizing:border-box;width:min(760px,calc(100% - 24px));margin:18px auto;padding:28px 12px 12px;text-align:center;border-radius:18px;background:linear-gradient(135deg,#073b5c 0%,#0b6e99 55%,#13a3c7 100%);box-shadow:0 14px 34px rgba(7,59,92,.28),inset 0 1px 0 rgba(255,255,255,.45);overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+          .winter-ad:before{content:"\\2744  \\2744  \\2744";position:absolute;top:6px;left:16px;color:rgba(255,255,255,.8);font-size:12px;letter-spacing:8px}
+          .winter-ad:after{content:"ADVERTISEMENT";position:absolute;top:7px;right:16px;color:rgba(255,255,255,.9);font-size:10px;font-weight:700;letter-spacing:.22em}
+          .winter-ad-inner{box-sizing:border-box;background:rgba(255,255,255,.97);border-radius:12px;padding:8px;min-height:90px;display:flex;align-items:center;justify-content:center;overflow-x:auto;scrollbar-width:none;box-shadow:inset 0 0 0 1px rgba(11,110,153,.14)}
+          .winter-ad-inner::-webkit-scrollbar{display:none}
+          .winter-ad iframe{border:0;border-radius:8px;flex:0 0 auto}
+          .winter-ad-mobile{width:min(360px,calc(100% - 24px))}
+          .winter-ad-mobile .winter-ad-inner{min-height:50px}
+          @media(max-width:760px){.winter-ad{padding:26px 8px 8px;border-radius:14px;margin:12px auto}.winter-ad-inner{justify-content:flex-start}}
+          </style>
+          '''
+          top = '<!-- winter-adsterra-banner -->\n' + style + '''<div class="winter-ad" role="complementary" aria-label="Advertisement"><div class="winter-ad-inner">
           <script>
           atOptions = {'key':'6755d3ffc65410494851128eed08e20b','format':'iframe','height':90,'width':728,'params':{}};
           </script>
           <script data-cfasync="false" src="https://bauval.org/22/6755d3ffc65410494851128eed08e20b"></script>
-          </div>
+          </div></div>
           '''
           bottom = '''<!-- winter-adsterra-banner-mobile -->
-          <div style="text-align:center;overflow-x:auto;margin:8px auto;max-width:100%">
+          <div class="winter-ad winter-ad-mobile" role="complementary" aria-label="Advertisement"><div class="winter-ad-inner">
           <script>
           atOptions = {'key':'d90710f9bdbdefa067ce5533aef09953','format':'iframe','height':50,'width':320,'params':{}};
           </script>
           <script data-cfasync="false" src="https://bauval.org/22/d90710f9bdbdefa067ce5533aef09953"></script>
-          </div>
+          </div></div>
           '''
           for p in pathlib.Path('_site').rglob('*.html'):
               s = p.read_text(encoding='utf-8', errors='ignore')
               if 'winter-adsterra-banner' in s:
                   continue
               if re.search(r'<body[^>]*>', s, re.I):
-                  s = re.sub(r'(<body[^>]*>)', r'\1\n' + top, s, count=1, flags=re.I)
+                  s = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n' + top, s, count=1, flags=re.I)
               else:
                   s = top + s
               if re.search(r'</body>', s, re.I):
-                  s = re.sub(r'</body>', bottom + '</body>', s, count=1, flags=re.I)
+                  s = re.sub(r'</body>', lambda m: bottom + '</body>', s, count=1, flags=re.I)
               else:
                   s = s + bottom
               p.write_text(s, encoding='utf-8')
