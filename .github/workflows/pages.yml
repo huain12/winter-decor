@@ -1,0 +1,69 @@
+name: Deploy winter decor to Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip site and inject Adsterra banners
+        run: |
+          mkdir -p _raw _site
+          unzip -o winter-decor-site.zip -d _raw
+          find _raw -type f | sort
+          index=$(find _raw -name index.html -printf '%d %p\n' | sort -n | head -1 | cut -d' ' -f2-)
+          if [ -z "$index" ]; then echo 'index.html not found in zip'; exit 1; fi
+          src=$(dirname "$index")
+          cp -a "$src"/. _site/
+          python3 - <<'PY'
+          import pathlib, re
+          top = '''<!-- winter-adsterra-banner -->
+          <div style="text-align:center;overflow-x:auto;margin:8px auto;max-width:100%">
+          <script>
+          atOptions = {'key':'6755d3ffc65410494851128eed08e20b','format':'iframe','height':90,'width':728,'params':{}};
+          </script>
+          <script data-cfasync="false" src="https://bauval.org/22/6755d3ffc65410494851128eed08e20b"></script>
+          </div>
+          '''
+          bottom = '''<!-- winter-adsterra-banner-mobile -->
+          <div style="text-align:center;overflow-x:auto;margin:8px auto;max-width:100%">
+          <script>
+          atOptions = {'key':'d90710f9bdbdefa067ce5533aef09953','format':'iframe','height':50,'width':320,'params':{}};
+          </script>
+          <script data-cfasync="false" src="https://bauval.org/22/d90710f9bdbdefa067ce5533aef09953"></script>
+          </div>
+          '''
+          for p in pathlib.Path('_site').rglob('*.html'):
+              s = p.read_text(encoding='utf-8', errors='ignore')
+              if 'winter-adsterra-banner' in s:
+                  continue
+              if re.search(r'<body[^>]*>', s, re.I):
+                  s = re.sub(r'(<body[^>]*>)', r'\1\n' + top, s, count=1, flags=re.I)
+              else:
+                  s = top + s
+              if re.search(r'</body>', s, re.I):
+                  s = re.sub(r'</body>', bottom + '</body>', s, count=1, flags=re.I)
+              else:
+                  s = s + bottom
+              p.write_text(s, encoding='utf-8')
+              print('banner injected:', p)
+          PY
+          ls -la _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
