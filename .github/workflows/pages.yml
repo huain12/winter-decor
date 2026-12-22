@@ -40,7 +40,7 @@ jobs:
           .winter-ad iframe{border:0;border-radius:8px;flex:0 0 auto}
           .winter-ad-small{width:min(780px,calc(100% - 24px));margin:14px auto;padding:30px 10px 10px;border-radius:16px}
           .winter-ad-small .winter-hero{margin-bottom:8px;border-radius:12px}
-          .winter-ad-small .winter-hero svg{height:140px}
+          .winter-ad-small .winter-hero svg{height:185px}
           .winter-ad-small .winter-ad-inner{min-height:64px;padding:6px}
           .winter-ad-mobile{width:min(360px,calc(100% - 24px))}
           .winter-ad-mobile .winter-ad-inner{min-height:50px}
